@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exploradores de Internet - Experiencia Interactiva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Fondo animado minimalista */
+        .animated-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            z-index: -1;
+            animation: gradientShift 10s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); }
+            50% { background: linear-gradient(225deg, #ffffff 0%, #f0f0f0 100%); }
+            100% { background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: #ddd;
+            border-radius: 50%;
+            animation: float 6s infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); }
+            50% { transform: translateY(50vh) scale(1); }
+            100% { transform: translateY(-100vh) scale(0); }
+        }
+
+        /* Contenedor principal */
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .browser-selection {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .browser-button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            width: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .browser-button::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .browser-button:hover::before { opacity: 1; }
+
+        .browser-button:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border-color: #007bff;
+        }
+
+        .browser-button img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .browser-button:hover img { transform: rotate(10deg) scale(1.1); }
+
+        .browser-button span {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        .browser-button.firefox:hover { background: linear-gradient(135deg, #ff9500, #ff5e3a); }
+        .browser-button.opera:hover { background: linear-gradient(135deg, #ff0033, #ff1a75); }
+        .browser-button.chrome:hover { background: linear-gradient(135deg, #4285f4, #34a853); }
+
+        /* Interfaz de Firefox */
+        .firefox-interface {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #1a1a2e 0%, #2d132c 50%, #1a1a2e 100%);
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .firefox-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 70px;
+            height: 100%;
+            background: rgba(20, 20, 30, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+            gap: 30px;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-icon {
+            font-size: 24px;
+            opacity: 0.7;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar-icon:hover { opacity: 1; }
+
+        .firefox-content { margin-left: 70px; padding: 40px; }
+
+        .firefox-logo {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .firefox-logo img {
+            width: 80px;
+            margin-bottom: 10px;
+        }
+
+        .firefox-search {
+            max-width: 600px;
+            margin: 0 auto 40px;
+            background: rgba(40, 40, 50, 0.9);
+            border-radius: 50px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .firefox-search input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+            max-width: 900px;
+            margin: 0 auto 40px;
+        }
+
+        .shortcut-card {
+            background: rgba(40, 40, 50, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .shortcut-card:hover {
+            background: rgba(60, 60, 70, 0.8);
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .story-card {
+            background: rgba(40, 40, 50, 0.6);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .story-card:hover { transform: translateY(-5px); }
+
+        .story-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        .story-footer {
+            padding: 10px 15px;
+            background: rgba(30, 30, 40, 0.8);
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        /* Interfaz de Opera */
+        .opera-interface {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0b0b0b;
+            color: white;
+            font-family: 'Orbitron', 'Segoe UI', sans-serif;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .opera-bg {
+            position: fixed;
+            bottom: -50px;
+            right: -50px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 0, 51, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: -1;
+        }
+
+        .opera-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 70px;
+            height: 100%;
+            background: rgba(20, 20, 20, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 30px;
+            gap: 35px;
+            border-right: 1px solid rgba(255, 0, 51, 0.3);
+        }
+
+        .opera-icon {
+            font-size: 24px;
+            color: #ff0033;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-shadow: 0 0 10px rgba(255, 0, 51, 0.5);
+        }
+
+        .opera-sidebar .opera-icon:hover {
+            transform: scale(1.2);
+            text-shadow: 0 0 20px rgba(255, 0, 51, 0.8);
+        }
+
+        .opera-content { margin-left: 270px; padding: 40px; }
+
+        .opera-panel {
+            position: fixed;
+            left: 70px;
+            top: 0;
+            width: 200px;
+            height: 100%;
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 0, 51, 0.3);
+            padding: 30px 20px;
+            box-shadow: 0 0 30px rgba(255, 0, 51, 0.2);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            color: #ff0033;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(255, 0, 51, 0.8);
+        }
+
+        .gauge {
+            width: 80px;
+            height: 80px;
+            border: 3px solid #ff0033;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff0033;
+            box-shadow: 0 0 20px rgba(255, 0, 51, 0.5);
+        }
+
+        .slider {
+            width: 100%;
+            margin: 15px 0;
+            -webkit-appearance: none;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #ff0033;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 0, 51, 0.8);
+        }
+
+        .toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            color: #aaa;
+            font-size: 12px;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 26px;
+            background: #333;
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+            border: 1px solid rgba(255, 0, 51, 0.3);
+        }
+
+        .toggle-switch.active {
+            background: #ff0033;
+            box-shadow: 0 0 20px rgba(255, 0, 51, 0.5);
+        }
+
+        .toggle-dot {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            transition: 0.3s;
+        }
+
+        .toggle-switch.active .toggle-dot { left: 25px; }
+
+        .opera-search {
+            max-width: 600px;
+            margin: 40px auto;
+            background: rgba(30, 30, 30, 0.9);
+            border-radius: 50px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255, 0, 51, 0.3);
+        }
+
+        .opera-search input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .speed-dial {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .speed-card {
+            background: rgba(30, 30, 30, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .speed-card:hover {
+            border-color: #ff0033;
+            box-shadow: 0 0 20px rgba(255, 0, 51, 0.3);
+        }
+
+        .speed-card.add {
+            border: 2px dashed #ff0033;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #ff0033;
+        }
+
+        /* Interfaz de Chrome */
+        .chrome-interface {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            font-family: Arial, sans-serif;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .chrome-topbar {
+            background: #333;
+            color: white;
+            padding: 5px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .chrome-nav { display: flex; gap: 15px; align-items: center; }
+
+        .chrome-nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 11px;
+        }
+
+        .chrome-bookmarks {
+            background: #f1f1f1;
+            padding: 8px 20px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            gap: 20px;
+        }
+
+        .chrome-bookmarks a {
+            color: #1122cc;
+            text-decoration: none;
+            font-size: 11px;
+        }
+
+        .chrome-main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 150px);
+            padding: 60px 20px;
+        }
+
+        .google-logo {
+            font-size: 72px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            background: linear-gradient(to right, #4285f4, #ea4335, #fbbc05, #34a853);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px 20px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .search-box:focus {
+            border-color: #4285f4;
+            box-shadow: 0 2px 8px rgba(66, 133, 244, 0.2);
+        }
+
+        .button-group { display: flex; gap: 10px; margin-bottom: 20px; }
+
+        .chrome-btn {
+            padding: 10px 20px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .chrome-btn:hover {
+            background: #e8e8e8;
+            border-color: #ccc;
+        }
+
+        .advanced-search {
+            color: #1122cc;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .chrome-footer {
+            background: #f2f2f2;
+            border-top: 1px solid #ddd;
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .chrome-footer a {
+            color: #1122cc;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            z-index: 1001;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+
+        .back-button:hover { background: rgba(255, 255, 255, 0.3); }
+
+        /* Modal de lectura */
+        .reading-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reading-content {
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .reading-content img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .timer {
+            font-size: 48px;
+            text-align: center;
+            margin: 30px 0;
+            color: #00ffff;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .finish-btn {
+            display: none;
+            background: linear-gradient(135deg, #ff0033, #ff3366);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+            transition: all 0.3s;
+        }
+
+        .finish-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 0, 51, 0.5);
+        }
+
+        /* Modal de preguntas */
+        .quiz-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quiz-content {
+            background: #1a1a2e;
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            border: 2px solid #ff0033;
+            box-shadow: 0 0 30px rgba(255, 0, 51, 0.3);
+        }
+
+        .quiz-timer {
+            font-size: 36px;
+            color: #ff0033;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .option {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .option:hover {
+            background: rgba(255, 0, 51, 0.3);
+            border-color: #ff0033;
+        }
+
+        .option.selected {
+            background: #ff0033;
+            border-color: #ff0033;
+        }
+
+        /* Sopa de letras */
+        .wordsearch-wrapper {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 4000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wordsearch-container {
+            background: #1a1a2e;
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 95%;
+            border: 2px solid #ff0033;
+            box-shadow: 0 0 50px rgba(255, 0, 51, 0.3);
+            text-align: center;
+        }
+
+        .wordsearch-title {
+            font-size: 28px;
+            color: #ff0033;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(255, 0, 51, 0.5);
+        }
+
+        .words-to-find {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .word-to-find {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .word-to-find.found {
+            background: #34a853;
+            text-decoration: line-through;
+            box-shadow: 0 0 15px rgba(52, 168, 83, 0.5);
+        }
+
+        .wordsearch-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 45px);
+            gap: 3px;
+            justify-content: center;
+            margin: 30px auto;
+            max-width: 576px;
+        }
+
+        .wordsearch-cell {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            user-select: none;
+        }
+
+        .wordsearch-cell:hover {
+            background: rgba(255, 0, 51, 0.3);
+            border-color: #ff0033;
+        }
+
+        .wordsearch-cell.selected {
+            background: rgba(0, 255, 255, 0.3);
+            border-color: #00ffff;
+        }
+
+        .wordsearch-cell.found {
+            background: #34a853;
+            border-color: #34a853;
+            box-shadow: 0 0 10px rgba(52, 168, 83, 0.5);
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #ff0033, #ff3366);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(255, 0, 51, 0.3);
+        }
+
+        .generate-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 40px rgba(255, 0, 51, 0.6);
+        }
+
+        .wordsearch-message {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #00ffff;
+        }
+
+        .enable-reading-btn {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #ff0033, #ff6b6b);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 500;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 30px rgba(255, 0, 51, 0.6);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall 3s linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-background"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="main-container" id="mainContainer">
+        <div class="browser-selection">
+            <div class="browser-button firefox" onclick="openFirefox()">
+                <img src="https://res.cloudinary.com/dmis07evg/image/upload/q_auto/f_auto/v1778121933/Firefox_logo__2017_ano3zh.png" alt="Firefox">
+                <span>Firefox</span>
+            </div>
+            <div class="browser-button opera" onclick="openOpera()">
+                <img src="https://res.cloudinary.com/dmis07evg/image/upload/q_auto/f_auto/v1778121933/opera_logo_qtclkw.png" alt="Opera">
+                <span>Opera</span>
+            </div>
+            <div class="browser-button chrome" onclick="openChrome()">
+                <img src="https://res.cloudinary.com/dmis07evg/image/upload/q_auto/f_auto/v1778121933/Google_Chrome_icon__2011_rvulm4.png" alt="Chrome">
+                <span>Chrome</span>
+            </div>
+        </div>
+    </div>
+
+    <button class="enable-reading-btn" id="enableReadingBtn" onclick="openReading()">
+        📚 Comenzar Lectura
+    </button>
+
+    <!-- Interfaz Firefox -->
+    <div class="firefox-interface" id="firefoxInterface">
+        <button class="back-button" onclick="closeInterface('firefox')">✕ Cerrar</button>
+        <div class="firefox-sidebar">
+            <div class="sidebar-icon">⭐</div>
+            <div class="sidebar-icon">📖</div>
+            <div class="sidebar-icon">⚙️</div>
+            <div class="sidebar-icon">🔖</div>
+        </div>
+        <div class="firefox-content">
+            <div class="firefox-logo">
+                <img src="https://res.cloudinary.com/dmis07evg/image/upload/q_auto/f_auto/v1778121933/Firefox_logo__2017_ano3zh.png" alt="Firefox">
+                <h1>Firefox</h1>
+            </div>
+            <div class="firefox-search">
+                <span>🦆</span>
+                <input type="text" placeholder="Search with DuckDuckGo or enter address">
+            </div>
+            <div class="shortcuts-grid">
+                <div class="shortcut-card"><span>📦</span><div>Amazon</div></div>
+                <div class="shortcut-card"><span>📱</span><div>Vodafone</div></div>
+                <div class="shortcut-card"><span>🛍️</span><div>Temu</div></div>
+                <div class="shortcut-card"><span>🔍</span><div>Google</div></div>
+                <div class="shortcut-card"><span>▶️</span><div>YouTube</div></div>
+                <div class="shortcut-card"><span>👥</span><div>Facebook</div></div>
+            </div>
+            <h3 style="margin-bottom: 20px;">Thought-provoking stories</h3>
+            <div class="stories-grid">
+                <div class="story-card">
+                    <div class="story-image">📺</div>
+                    <div class="story-footer">TV LICENSING</div>
+                </div>
+                <div class="story-card">
+                    <div class="story-image">📰</div>
+                    <div class="story-footer">Daily Mirror</div>
+                </div>
+                <div class="story-card">
+                    <div class="story-image">🎮</div>
+                    <div class="story-footer">Metro</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interfaz Opera -->
+    <div class="opera-interface" id="operaInterface">
+        <button class="back-button" onclick="closeInterface('opera')">✕ Cerrar</button>
+        <div class="opera-bg"></div>
+        <div class="opera-sidebar">
+            <div class="opera-icon">⚡</div>
+            <div class="opera-icon">🎮</div>
+            <div class="opera-icon">💬</div>
+            <div class="opera-icon">🔒</div>
+        </div>
+        <div class="opera-panel">
+            <div class="panel-title">GX CONTROL</div>
+            <div style="color: #aaa; font-size: 12px; margin-bottom: 10px;">RAM LIMITER</div>
+            <div style="text-align: center; margin: 20px 0;">
+                <div class="gauge">9.3<span style="font-size: 14px;"> MB</span></div>
+                <div style="color: #aaa; font-size: 10px; margin-top: 10px;">Memory Limit (GB)</div>
+            </div>
+            <input type="range" class="slider" min="0" max="30" value="8">
+            <div class="toggle">
+                <span>HARD LIMIT</span>
+                <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                    <div class="toggle-dot"></div>
+                </div>
+            </div>
+            <div style="color: #aaa; font-size: 12px; margin-top: 20px;">NETWORK LIMITER</div>
+            <div style="color: #ff0033; margin-top: 10px;">Download</div>
+            <input type="range" class="slider" min="0" max="100" value="50">
+            <div style="color: #ff0033; margin-top: 10px;">Upload</div>
+            <input type="range" class="slider" min="0" max="100" value="30">
+        </div>
+        <div class="opera-content">
+            <div class="opera-search">
+                <span>🔍</span>
+                <input type="text" placeholder="Search the web">
+            </div>
+            <div class="speed-dial">
+                <div class="speed-card">🎮 Twitch</div>
+                <div class="speed-card">▶️ YouTube</div>
+                <div class="speed-card">🤖 Reddit</div>
+                <div class="speed-card">💬 Discord</div>
+                <div class="speed-card add">+</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interfaz Chrome -->
+    <div class="chrome-interface" id="chromeInterface">
+        <button class="back-button" style="color: #333; background: rgba(0,0,0,0.1);" onclick="closeInterface('chrome')">✕ Cerrar</button>
+        <div class="chrome-topbar">
+            <div class="chrome-nav">
+                <a href="#">Búsqueda</a>
+                <a href="#">Imágenes</a>
+                <a href="#">Maps</a>
+                <a href="#">Play</a>
+                <a href="#">YouTube</a>
+                <a href="#">Noticias</a>
+                <a href="#">Gmail</a>
+                <a href="#">Drive</a>
+            </div>
+            <div>⚙️</div>
+        </div>
+        <div class="chrome-bookmarks">
+            <a href="#">Aplicaciones</a>
+            <a href="#">Netflix</a>
+            <a href="#">YouTube</a>
+            <a href="#">Gmail</a>
+        </div>
+        <div class="chrome-main">
+            <div class="google-logo">Google</div>
+            <input type="text" class="search-box" placeholder="Buscar con Google">
+            <div class="button-group">
+                <button class="chrome-btn">Buscar con Google</button>
+                <button class="chrome-btn">Me siento con suerte</button>
+            </div>
+            <a href="#" class="advanced-search">Búsqueda avanzada</a>
+        </div>
+        <div class="chrome-footer">
+            <a href="#">Programas de publicidad</a>
+            <a href="#">Soluciones Empresariales</a>
+            <a href="#">Todo acerca de Google</a>
+            <a href="#">Google.com.co</a>
+            <div style="margin-top: 10px;">© 2020 - Privacidad - Condiciones</div>
+        </div>
+    </div>
+
+    <!-- Modal de Lectura -->
+    <div class="reading-modal" id="readingModal">
+        <div class="reading-content" id="readingContent">
+            <h1 style="text-align: center; color: #00ffff; margin-bottom: 30px;">🌍 Mi Viaje por el Mundo Digital</h1>
+            
+            <h2 style="color: #ff0033;">¿Qué es el Internet?</h2>
+            <p>Imagina que el Internet es como una biblioteca gigante, invisible y mágica que conecta a todas las computadoras, tablets y celulares del mundo. Es como una telaraña enorme que permite que la información viaje de un lugar a otro en un segundo.</p>
+            
+            <h2 style="color: #ff0033;">¿Cómo funciona?</h2>
+            <p>El Internet funciona gracias a unos cables muy largos (¡algunos pasan por debajo del mar!) y señales inalámbricas que envían "paquetes" de información. Cuando quieres ver un video, tu computadora pide permiso a otra computadora muy lejana llamada Servidor, y esta le envía los pedacitos del video para que los veas.</p>
+            
+            <img src="https://res.cloudinary.com/dmis07evg/image/upload/q_auto/f_auto/v1778122754/licensed-image_ryijzo.jpg" alt="Internet" style="width: 100%; border-radius: 10px; margin: 20px 0;">
+            
+            <h2 style="color: #ff0033;">¿Para qué sirve?</h2>
+            <p><strong>Aprender:</strong> Puedes investigar sobre dinosaurios, planetas o cómo hacer pasteles.</p>
+            <p><strong>Comunicar:</strong> Hablar con familiares que viven lejos.</p>
+            <p><strong>Divertir:</strong> Jugar con amigos en línea o ver tus caricaturas favoritas.</p>
+            
+            <h2 style="color: #ff0033;">🚀 ¿Qué son los Navegadores de Internet?</h2>
+            <p>Si el Internet es un mundo gigante, los Navegadores (o exploradores) son como nuestros barcos o aviones. Sin un navegador, no podríamos "viajar" por las páginas web. Es el programa que abres para escribir una dirección (como google.com) y que nos muestra los dibujos, textos y videos.</p>
+            
+            <h3 style="color: #00ffff;">Ejemplos de Navegadores:</h3>
+            <p><strong>Google Chrome:</strong> Es como el barco más rápido y popular.</p>
+            <p><strong>Microsoft Edge:</strong> El que ya viene listo en muchas computadoras.</p>
+            <p><strong>Mozilla Firefox:</strong> ¡El del logo del zorrito de fuego!</p>
+            <p><strong>Opera GX:</strong> Un barco con luces de colores, especial para quienes aman los videojuegos.</p>
+            
+            <div class="timer" id="readingTimer">1:30</div>
+            <button class="finish-btn" id="finishReadingBtn" style="display: none;" onclick="startQuiz()">Terminé de leer</button>
+            <p id="quizNotice" style="text-align: center; color: #00ffff; display: none;">Al presionar el botón, pasarás a una serie de preguntas</p>
+        </div>
+    </div>
+
+    <!-- Modal de Preguntas -->
+    <div class="quiz-modal" id="quizModal">
+        <div class="quiz-content" id="quizContent">
+            <h2 id="questionText"></h2>
+            <div class="quiz-timer" id="quizTimer">15</div>
+            <div id="optionsContainer"></div>
+            <p id="feedbackText" style="text-align: center;"></p>
+        </div>
+    </div>
+
+    <!-- Modal de Sopa de Letras -->
+    <div class="wordsearch-wrapper" id="wordsearchWrapper">
+        <div class="wordsearch-container">
+            <h2 class="wordsearch-title">🔤 Sopa de Letras - Navegadores de Internet</h2>
+            <div class="words-to-find" id="wordsToFind"></div>
+            <div class="wordsearch-grid" id="wordsearchGrid"></div>
+            <button class="generate-btn" onclick="generateWordSearch()">🔄 Generar Nueva Sopa de Letras</button>
+            <div class="wordsearch-message" id="wordsearchMessage"></div>
+        </div>
+    </div>
+
+    <div id="confettiContainer"></div>
+
+    <script>
+        // Variables globales
+        let browsersVisited = { firefox: false, opera: false, chrome: false };
+        let quizQuestions = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let quizTimerInterval;
+        let readingTimerInterval;
+        let readingTimeLeft = 90;
+        let quizTimeLeft = 15;
+        let selectedCells = [];
+        
+        // Palabras para sopa de letras (solo 4 palabras)
+        const words = ['Firefox', 'Opera', 'Chrome', 'Safari'];
+        const gridSize = 12; // Reducido para 4 palabras
+        let wordsearchGrid = [];
+        let foundWords = [];
+
+        // Crear partículas de fondo
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = Math.random() * 10 + 5 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = Math.random() * 6 + 4 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Funciones de navegadores
+        function openFirefox() {
+            document.getElementById('firefoxInterface').style.display = 'block';
+            browsersVisited.firefox = true;
+            checkAllBrowsersVisited();
+        }
+
+        function openOpera() {
+            document.getElementById('operaInterface').style.display = 'block';
+            browsersVisited.opera = true;
+            checkAllBrowsersVisited();
+        }
+
+        function openChrome() {
+            document.getElementById('chromeInterface').style.display = 'block';
+            browsersVisited.chrome = true;
+            checkAllBrowsersVisited();
+        }
+
+        function closeInterface(browser) {
+            document.getElementById(browser + 'Interface').style.display = 'none';
+        }
+
+        function checkAllBrowsersVisited() {
+            if (browsersVisited.firefox && browsersVisited.opera && browsersVisited.chrome) {
+                document.getElementById('enableReadingBtn').style.display = 'block';
+            }
+        }
+
+        function openReading() {
+            document.getElementById('readingModal').style.display = 'flex';
+            document.getElementById('enableReadingBtn').style.display = 'none';
+            startReadingTimer();
+        }
+
+        function startReadingTimer() {
+            readingTimeLeft = 90;
+            updateReadingTimer();
+            readingTimerInterval = setInterval(() => {
+                readingTimeLeft--;
+                updateReadingTimer();
+                if (readingTimeLeft <= 0) {
+                    clearInterval(readingTimerInterval);
+                    document.getElementById('finishReadingBtn').style.display = 'block';
+                    document.getElementById('quizNotice').style.display = 'block';
+                }
+            }, 1000);
+        }
+
+        function updateReadingTimer() {
+            const minutes = Math.floor(readingTimeLeft / 60);
+            const seconds = readingTimeLeft % 60;
+            document.getElementById('readingTimer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Quiz
+        function startQuiz() {
+            document.getElementById('readingModal').style.display = 'none';
+            document.getElementById('quizModal').style.display = 'flex';
+            
+            quizQuestions = [
+                {
+                    question: "¿Con qué compara el texto al Internet?",
+                    options: ["Una carretera", "Una biblioteca gigante", "Un océano", "Una montaña"],
+                    correct: 1
+                },
+                {
+                    question: "¿Cómo se llaman las computadoras que envían información en Internet?",
+                    options: ["Clientes", "Servidores", "Routers", "Módems"],
+                    correct: 1
+                },
+                {
+                    question: "¿Qué navegador es descrito como 'el barco más rápido y popular'?",
+                    options: ["Firefox", "Opera GX", "Google Chrome", "Microsoft Edge"],
+                    correct: 2
+                },
+                {
+                    question: "¿Cuál navegador tiene un logo de zorrito de fuego?",
+                    options: ["Opera GX", "Microsoft Edge", "Google Chrome", "Firefox"],
+                    correct: 3
+                },
+                {
+                    question: "¿Para qué tipo de usuarios está especialmente diseñado Opera GX?",
+                    options: ["Estudiantes", "Profesionales", "Amantes de videojuegos", "Niños"],
+                    correct: 2
+                }
+            ];
+            
+            currentQuestion = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= quizQuestions.length) {
+                finishQuiz();
+                return;
+            }
+            
+            const question = quizQuestions[currentQuestion];
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('feedbackText').textContent = '';
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+            
+            quizTimeLeft = 15;
+            updateQuizTimer();
+            clearInterval(quizTimerInterval);
+            quizTimerInterval = setInterval(() => {
+                quizTimeLeft--;
+                updateQuizTimer();
+                if (quizTimeLeft <= 0) {
+                    clearInterval(quizTimerInterval);
+                    selectAnswer(-1);
+                }
+            }, 1000);
+        }
+
+        function updateQuizTimer() {
+            document.getElementById('quizTimer').textContent = quizTimeLeft;
+        }
+
+        function selectAnswer(index) {
+            clearInterval(quizTimerInterval);
+            const question = quizQuestions[currentQuestion];
+            
+            if (index === question.correct) {
+                score++;
+                document.getElementById('feedbackText').textContent = '✅ ¡Correcto!';
+                document.getElementById('feedbackText').style.color = '#34a853';
+            } else {
+                document.getElementById('feedbackText').textContent = '❌ Incorrecto';
+                document.getElementById('feedbackText').style.color = '#ff0033';
+            }
+            
+            setTimeout(() => {
+                currentQuestion++;
+                showQuestion();
+            }, 1500);
+        }
+
+        function finishQuiz() {
+            document.getElementById('quizModal').style.display = 'none';
+            document.getElementById('wordsearchWrapper').style.display = 'flex';
+            generateWordSearch();
+        }
+
+        // Sopa de letras
+        function generateWordSearch() {
+            foundWords = [];
+            selectedCells = [];
+            wordsearchGrid = Array(gridSize).fill().map(() => Array(gridSize).fill(''));
+            
+            // Colocar las 4 palabras
+            words.forEach(word => {
+                placeWord(word.toUpperCase());
+            });
+            
+            // Rellenar espacios vacíos
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    if (!wordsearchGrid[i][j]) {
+                        wordsearchGrid[i][j] = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+                    }
+                }
+            }
+            
+            renderWordSearch();
+            updateWordsList();
+            document.getElementById('wordsearchMessage').textContent = '';
+        }
+
+        function placeWord(word) {
+            let placed = false;
+            let attempts = 0;
+            
+            while (!placed && attempts < 100) {
+                const direction = Math.floor(Math.random() * 3); // 0: horizontal, 1: vertical, 2: diagonal
+                const row = Math.floor(Math.random() * gridSize);
+                const col = Math.floor(Math.random() * gridSize);
+                
+                if (canPlaceWord(word, row, col, direction)) {
+                    for (let i = 0; i < word.length; i++) {
+                        let r = row;
+                        let c = col;
+                        
+                        if (direction === 0) c += i;
+                        else if (direction === 1) r += i;
+                        else { r += i; c += i; }
+                        
+                        if (r < gridSize && c < gridSize) {
+                            wordsearchGrid[r][c] = word[i];
+                        }
+                    }
+                    placed = true;
+                }
+                attempts++;
+            }
+            
+            // Si después de 100 intentos no se pudo colocar, forzar colocación
+            if (!placed) {
+                for (let i = 0; i < word.length; i++) {
+                    let row = Math.floor(Math.random() * (gridSize - 1));
+                    let col = Math.floor(Math.random() * (gridSize - word.length));
+                    wordsearchGrid[row][col + i] = word[i];
+                }
+            }
+        }
+
+        function canPlaceWord(word, row, col, direction) {
+            for (let i = 0; i < word.length; i++) {
+                let r = row;
+                let c = col;
+                
+                if (direction === 0) c += i;
+                else if (direction === 1) r += i;
+                else { r += i; c += i; }
+                
+                if (r >= gridSize || c >= gridSize) return false;
+                if (wordsearchGrid[r][c] && wordsearchGrid[r][c] !== word[i]) return false;
+            }
+            return true;
+        }
+
+        function renderWordSearch() {
+            const grid = document.getElementById('wordsearchGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'wordsearch-cell';
+                    cell.textContent = wordsearchGrid[i][j];
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    cell.onclick = () => toggleCell(i, j, cell);
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        function toggleCell(row, col, cellElement) {
+            if (cellElement.classList.contains('found')) return;
+            
+            cellElement.classList.toggle('selected');
+            if (cellElement.classList.contains('selected')) {
+                selectedCells.push({row, col, element: cellElement});
+            } else {
+                selectedCells = selectedCells.filter(c => c.row !== row || c.col !== col);
+            }
+            
+            checkWordFound();
+        }
+
+        function checkWordFound() {
+            if (selectedCells.length < 3) return;
+            
+            // Ordenar celdas seleccionadas
+            const sortedCells = [...selectedCells].sort((a, b) => {
+                if (a.row !== b.row) return a.row - b.row;
+                return a.col - b.col;
+            });
+            
+            const selectedWord = sortedCells.map(c => wordsearchGrid[c.row][c.col]).join('');
+            
+            words.forEach((word, index) => {
+                const cleanWord = word.toUpperCase();
+                if (selectedWord === cleanWord && !foundWords.includes(index)) {
+                    foundWords.push(index);
+                    sortedCells.forEach(c => c.element.classList.add('found'));
+                    sortedCells.forEach(c => c.element.classList.remove('selected'));
+                    selectedCells = [];
+                    updateWordsList();
+                    
+                    if (foundWords.length === words.length) {
+                        showFinalMessage();
+                    }
+                }
+            });
+        }
+
+        function updateWordsList() {
+            const list = document.getElementById('wordsToFind');
+            list.innerHTML = words.map((word, index) => {
+                return `<span class="word-to-find${foundWords.includes(index) ? ' found' : ''}">${word}</span>`;
+            }).join('');
+        }
+
+        function showFinalMessage() {
+            document.getElementById('wordsearchMessage').innerHTML = 
+                '<h2 style="color: #34a853;">🎉 ¡Felicidades! ¡Completaste todas las actividades!</h2>' +
+                '<p style="color: #00ffff; margin-top: 10px;">Has encontrado todos los navegadores</p>';
+            
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#ff0033', '#00ffff', '#34a853', '#fbbc05', '#4285f4', '#ff6b6b', '#ff9500', '#ff3366'];
+            
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti-piece';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = -10 + 'px';
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = Math.random() * 10 + 5 + 'px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                    container.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 30);
+            }
+        }
+
+        // Inicializar
+        createParticles();
+    </script>
+</body>
+</html>
